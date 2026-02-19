@@ -1,0 +1,289 @@
+<div class="dashboard-container">
+  <!-- سایدبار -->
+  <aside class="sidebar">
+    <div class="logo">جابیفای</div>
+    <nav class="nav-menu">
+      <ul>
+        <li class="active">داشبورد</li>
+        <li>مشاغل</li>
+        <li>شرکت‌ها</li>
+        <li>درباره ما</li>
+        <li>پروفایل</li>
+        <li class="logout">خروج</li>
+      </ul>
+    </nav>
+
+    <!-- بخش لیست‌های ذخیره شده -->
+    <div class="saved-section">
+      <div class="saved-header">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+        </svg>
+        <span>لیست‌های ذخیره شده</span>
+      </div>
+      
+      <ul class="saved-list">
+        <li *ngFor="let list of savedLists" (click)="viewSavedList(list)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM10 4h4v2h-4V4z"/>
+          </svg>
+          <span>{{ list.name }}</span>
+          <span class="saved-count">{{ list.count }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="version-box">
+      <p class="version-text">نسخه ۲.۰</p>
+      <p class="copyright">© ۲۰۲۶ جابریفای</p>
+    </div>
+  </aside>
+
+  <!-- محتوای اصلی -->
+  <main class="main-content">
+    <!-- هدر خوش‌آمدگویی -->
+    <div class="welcome-header">
+      <div>
+        <h1>✨ خوش برگشتی، {{userProfile.name}}!</h1>
+        <p>امروز چطور می‌توانیم بهت کمک کنیم؟</p>
+      </div>
+      <div class="profile-quick">
+        <button class="notification-btn">
+          <span class="notification-badge">3</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.93 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </button>
+        <div class="user-info">
+          <img [src]="userProfile.avatar" alt="profile">
+          <div>
+            <span class="user-name">{{userProfile.name}}</span>
+            <span class="user-role">توسعه‌دهنده فرانت‌اند</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- کارت‌های آمار -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon purple">📈</div>
+        <div class="stat-info">
+          <span class="stat-value">۱۵%</span>
+          <span class="stat-label">امروز</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">🎯</div>
+        <div class="stat-info">
+          <span class="stat-value">۳%</span>
+          <span class="stat-label">جدید</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div class="stat-info">
+          <span class="stat-value">۱۲</span>
+          <span class="stat-label">در انتظار</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">⚡</div>
+        <div class="stat-info">
+          <span class="stat-value">ویرایش</span>
+          <span class="stat-label">پروفایل</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- گرید دو ستونه -->
+    <div class="content-grid">
+      <!-- ستون راست - پروفایل و مهارت‌ها -->
+      <div class="right-column">
+        <!-- پروفایل -->
+        <div class="card">
+          <div class="card-header">
+            <h3>👤 پروفایل من</h3>
+            <div class="header-actions">
+              <button *ngIf="!editingMode.profile" class="edit-btn" (click)="toggleEditProfile()">ویرایش پروفایل</button>
+              <div *ngIf="editingMode.profile" class="edit-actions">
+                <button class="save-btn" (click)="toggleEditProfile()">💾 ذخیره</button>
+                <button class="cancel-btn" (click)="cancelEditProfile()">✖️ لغو</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- حالت نمایش -->
+          <div class="profile-content" *ngIf="!editingMode.profile">
+            <img [src]="userProfile.avatar" alt="avatar">
+            <div class="profile-info">
+              <h4>{{userProfile.name}}</h4>
+              <p>{{userProfile.role}}</p>
+              <div class="profile-tags">
+                <span>📍 {{userProfile.location}}</span>
+                <span>💼 {{userProfile.experience}}</span>
+                <span>✅ پروفایل تکمیل</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- حالت ویرایش -->
+          <div class="profile-edit-form" *ngIf="editingMode.profile">
+            <div class="form-group">
+              <label>نام و نام خانوادگی</label>
+              <input type="text" [value]="tempProfile.name" (input)="updateProfileField('name', $event)" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>عنوان شغلی</label>
+              <input type="text" [value]="tempProfile.role" (input)="updateProfileField('role', $event)" class="form-control">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>موقعیت</label>
+                <input type="text" [value]="tempProfile.location" (input)="updateProfileField('location', $event)" class="form-control">
+              </div>
+              <div class="form-group">
+                <label>سابقه کار</label>
+                <input type="text" [value]="tempProfile.experience" (input)="updateProfileField('experience', $event)" class="form-control">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- مهارت‌ها -->
+        <div class="card">
+          <div class="card-header">
+            <h3>💪 مهارت‌های تخصصی</h3>
+            <button class="add-btn" (click)="addSkill()">+ افزودن مهارت جدید</button>
+          </div>
+          
+          <div class="skills-list">
+            <div *ngFor="let skill of skills; let i = index" class="skill-item">
+              <!-- حالت نمایش -->
+              <div *ngIf="editingMode.currentEditSkill !== i" class="skill-info">
+                <span class="skill-name">{{ skill.name }}</span>
+                <span class="skill-level" [ngClass]="'level-' + skill.level">{{ skill.level }}</span>
+              </div>
+
+              <!-- حالت ویرایش -->
+              <div *ngIf="editingMode.currentEditSkill === i" class="skill-edit-form">
+                <input type="text" [(ngModel)]="tempSkill.name" class="skill-input" placeholder="نام مهارت">
+                <select [(ngModel)]="tempSkill.level" class="skill-select">
+                  <option value="مبتدی">مبتدی</option>
+                  <option value="متوسط">متوسط</option>
+                  <option value="حرفه‌ای">حرفه‌ای</option>
+                </select>
+              </div>
+
+              <div class="skill-actions">
+                <div *ngIf="editingMode.currentEditSkill !== i" class="action-buttons">
+                  <button (click)="editSkill(i)" class="action-btn edit" title="ویرایش">✏️</button>
+                  <button (click)="removeSkill(i)" class="action-btn delete" title="حذف">🗑️</button>
+                </div>
+                <div *ngIf="editingMode.currentEditSkill === i" class="action-buttons">
+                  <button (click)="saveSkill(i)" class="action-btn save" title="ذخیره">💾</button>
+                  <button (click)="cancelEditSkill()" class="action-btn cancel" title="لغو">✖️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- پیشنهاد مهارت -->
+          <div class="suggested-skills">
+            <span>✨ پیشنهاد: </span>
+            <span class="suggest-tag" (click)="addSuggestedSkill('React')">React</span>
+            <span class="suggest-tag" (click)="addSuggestedSkill('Node.js')">Node.js</span>
+            <span class="suggest-tag" (click)="addSuggestedSkill('Python')">Python</span>
+            <span class="suggest-tag" (click)="addSuggestedSkill('Next.js')">Next.js</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ستون چپ - پیشنهادات شغلی -->
+      <div class="left-column">
+        <div class="card jobs-card">
+         <!-- خط ۱۴۵ رو اینجوری تغییر بده -->
+<div class="card-header">
+  <h3>🎯 پیشنهادات شغلی</h3>
+  <a routerLink="/jobs/all" class="view-all">مشاهده همه ({{ totalJobsCount }}) ←</a>
+</div>
+
+
+          
+          <div class="jobs-list">
+            <div *ngFor="let job of recommendedJobs" class="job-item">
+              <div class="job-header">
+                <div class="job-title">
+                  <h4>{{ job.title }}</h4>
+                  <span class="company">{{ job.company }}</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button class="action-btn" [class.saved]="job.saved" (click)="toggleSaveJob(job)" title="ذخیره در لیست">
+                    <span *ngIf="!job.saved">🤍</span>
+                    <span *ngIf="job.saved">❤️</span>
+                  </button>
+                  <span class="job-type" [ngClass]="job.type">{{ job.type }}</span>
+                </div>
+              </div>
+              
+              <div class="job-details">
+                <span>📍 {{ job.location }}</span>
+                <span>💰 {{ job.salary }}</span>
+              </div>
+              
+              <div class="job-footer">
+                <div class="job-skills">
+                  <span *ngFor="let skill of job.skills.slice(0, 2)" class="skill-tag">{{ skill }}</span>
+                  <span *ngIf="job.skills.length > 2" class="skill-tag">+{{ job.skills.length - 2 }}</span>
+                </div>
+                
+                <div class="job-match">
+                  <span class="match-badge" [style.background]="getMatchColor(job.match)">
+                    {{ job.match }}%
+                  </span>
+                  <button class="apply-btn" (click)="applyForJob(job)">ارسال درخواست</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- مودال نمایش آیتم‌های لیست ذخیره شده -->
+<div class="modal" *ngIf="showSavedItems && activeSavedList" (click)="closeSavedItems()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ activeSavedList.name }}</h3>
+      <button class="close-btn" (click)="closeSavedItems()">✖️</button>
+    </div>
+    
+    <div class="modal-body">
+      <div *ngIf="activeSavedList.items.length === 0" class="empty-state">
+        <p>هیچ آیتمی در این لیست وجود ندارد</p>
+      </div>
+      
+      <div *ngFor="let item of activeSavedList.items" class="saved-item">
+        <!-- آیتم شغل -->
+        <div *ngIf="isJobItem(item)" class="item-info">
+          <div>
+            <strong>{{ item.title }}</strong>
+            <span class="item-sub">{{ item.company }}</span>
+          </div>
+        </div>
+
+        <!-- آیتم شرکت -->
+        <div *ngIf="isCompanyItem(item)" class="item-info">
+          <img [src]="item.logo" width="32" height="32" alt="logo">
+          <div>
+            <strong>{{ item.name }}</strong>
+          </div>
+        </div>
+
+        <button class="remove-btn" (click)="removeFromSavedList(item, activeSavedList)">🗑️ حذف</button>
+      </div>
+    </div>
+  </div>
+</div>

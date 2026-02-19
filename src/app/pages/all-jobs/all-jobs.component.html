@@ -1,0 +1,112 @@
+<div class="all-jobs-container">
+  <!-- هدر صفحه -->
+  <div class="page-header">
+    <h1>🎯 همه مشاغل</h1>
+    <p>{{ filteredJobs.length }} موقعیت شغلی فعال از {{ allJobs.length }} موقعیت</p>
+  </div>
+
+  <!-- بخش فیلترها -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="filters.search" 
+        (input)="applyFilters()"
+        placeholder= "جستجوی عنوان شغل، شرکت یا مهارت ..."
+        class="search-input"
+      >
+      <span class="search-icon">🔍</span>
+    </div>
+
+    <div class="filters-grid">
+      <select class="filter-select" [(ngModel)]="selectedLocation" (change)="onLocationChange()">
+        <option value="">همه موقعیت‌ها</option>
+        <option *ngFor="let loc of getUniqueLocations()" [value]="loc">{{ loc }}</option>
+      </select>
+
+      <select class="filter-select" [(ngModel)]="selectedType" (change)="onTypeChange()">
+        <option value="">همه نوع قرارداد</option>
+        <option *ngFor="let type of getUniqueTypes()" [value]="type">{{ type }}</option>
+      </select>
+
+      <select class="filter-select" [(ngModel)]="selectedLevel" (change)="onLevelChange()">
+        <option value="">همه سطوح</option>
+        <option *ngFor="let level of getUniqueLevels()" [value]="level">{{ level }}</option>
+      </select>
+
+      <label class="remote-checkbox">
+        <input type="checkbox" [(ngModel)]="filters.remote" (change)="onRemoteChange()">
+        <span>دورکاری</span>
+      </label>
+    </div>
+
+   
+
+    <div class="filter-actions">
+      <button class="reset-btn" (click)="resetFilters()">
+        <span>🔄</span> ریست فیلترها
+      </button>
+      <select class="sort-select" [(ngModel)]="sortBy" (change)="sortJobs()">
+        <option value="match">مرتب‌سازی: بیشترین تطابق</option>
+        <option value="date">مرتب‌سازی: جدیدترین</option>
+        <option value="salary">مرتب‌سازی: بیشترین حقوق</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- لیست مشاغل -->
+  <div class="jobs-grid">
+    <div *ngFor="let job of filteredJobs" class="job-card">
+      <div class="job-card-header">
+        <img [src]="job.logo" [alt]="job.company" class="company-logo">
+        <div class="job-title-info">
+          <h3>{{ job.title }}</h3>
+          <span class="company-name">{{ job.company }}</span>
+        </div>
+        <button class="save-btn" [class.saved]="job.saved" (click)="toggleSaveJob(job)">
+          <span *ngIf="!job.saved">🤍</span>
+          <span *ngIf="job.saved">❤️</span>
+        </button>
+      </div>
+
+      <div class="job-tags">
+        <span class="tag location">📍 {{ job.location }}</span>
+        <span class="tag" [ngClass]="job.type">{{ job.type }}</span>
+        <span class="tag" [ngClass]="job.level">{{ job.level }}</span>
+        <span class="tag remote" *ngIf="job.remote">🏠 دورکاری</span>
+      </div>
+
+      <p class="job-description">{{ job.description }}</p>
+
+      <div class="job-skills">
+        <span *ngFor="let skill of job.skills" class="skill-badge">{{ skill }}</span>
+      </div>
+
+      <div class="job-footer">
+        <div class="job-meta">
+          <span class="salary">💰 {{ job.salary }}</span>
+          <span class="posted">📅 {{ job.postedDate }}</span>
+          <span class="applicants">👥 {{ job.applicants }} متقاضی</span>
+        </div>
+        
+        <div class="job-actions">
+          <div class="match-circle" [style.background]="getMatchColor(job.match)">
+            <span class="match-percent">{{ job.match }}%</span>
+            <span class="match-label">تطابق</span>
+          </div>
+          <button class="apply-btn" (click)="applyForJob(job)">ارسال درخواست</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- حالت خالی -->
+    <div *ngIf="filteredJobs.length === 0" class="no-results">
+      <img src="https://cdn-icons-png.flaticon.com/512/4076/4076478.png" alt="No results">
+      <h3>هیچ شغلی یافت نشد</h3>
+      <p>با تغییر فیلترها دوباره جستجو کنید</p>
+      <button class="reset-btn large" (click)="resetFilters()">
+        <span>🔄</span> ریست فیلترها
+      </button>
+    </div>
+  </div>
+</div>

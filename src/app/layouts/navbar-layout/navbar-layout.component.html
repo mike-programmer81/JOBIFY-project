@@ -1,0 +1,35 @@
+<div class="app-layout">
+      <!-- ناوبری بالا -->
+      <nav class="navbar">
+        <div class="nav-container">
+          <div class="nav-brand">
+            <a routerLink="/dashboard">JOBIFY</a>
+          </div>
+          
+          <div class="nav-menu">
+            <a routerLink="/dashboard" routerLinkActive="active">داشبورد</a>
+            <a routerLink="/jobs" routerLinkActive="active">مشاغل</a>
+          </div>
+          
+          <div class="h-1 nav-user">
+            <a class="h-1" routerLink="/profile" routerLinkActive="active">
+              
+              <img  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtwlFK9al1aXLv8trga_nDHffWjQU-MWepYQ&s" alt="user">
+            </a>
+            <button (click)="logout()" class="btn-logout">خروج</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- محتوای صفحه -->
+      <div class="content">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- فوتر -->
+      <footer class="footer">
+        <div class="footer-container">
+          <p>تمامی حقوق برای JOBIFY محفوظ است © 2026</p>
+        </div>
+      </footer>
+    </div>
